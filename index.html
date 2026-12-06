@@ -1231,7 +1231,8 @@
           updatedAt: serverTimestamp()
         }, { merge: true });
 
-        alert("Profile saved successfully!");
+        showToast("Profile saved successfully!")
+
         profileModal.classList.add('hidden');
       } catch (err) {
         alert("Save failed: " + err.message);
