@@ -440,36 +440,36 @@ function showToast(message) {
 
     document.getElementById('copy-app-link-btn').addEventListener('click', () => {
       navigator.clipboard.writeText(window.location.origin + window.location.pathname);
-      alert("App invite link copied to clipboard!");
+      showToast("App invite link copied to clipboard!");
     });
 
     document.getElementById('google-login-btn').addEventListener('click', async () => {
       try {
         await signInWithPopup(auth, googleProvider);
       } catch (err) {
-        alert("Google Login Error: " + err.message);
+        showToast("Google Login Error: " + err.message);
       }
     });
 
     document.getElementById('email-login-btn').addEventListener('click', async () => {
       const email = document.getElementById('auth-email').value;
       const password = authPasswordInput.value;
-      if(!email || !password) return alert("Please enter email and password");
+      if(!email || !password) return showToast("Please enter email and password");
       try {
         await signInWithEmailAndPassword(auth, email, password);
       } catch (err) {
-        alert("Login failed: " + err.message);
+        showToast("Login failed: " + err.message);
       }
     });
 
     document.getElementById('email-signup-btn').addEventListener('click', async () => {
       const email = document.getElementById('auth-email').value;
       const password = authPasswordInput.value;
-      if(!email || !password) return alert("Please enter email and password");
+      if(!email || !password) return showToast("Please enter email and password");
       try {
         await createUserWithEmailAndPassword(auth, email, password);
       } catch (err) {
-        alert("Signup failed: " + err.message);
+        showToast("Signup failed: " + err.message);
       }
     });
 
