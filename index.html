@@ -1,1260 +1,207 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="manifest" href="manifest.json">
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f19">
+  <link rel="manifest" href="manifest.json">
   <title>RossApp</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { background-color: #0b0f19; color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    .tab-active { background-color: #059669 !important; color: #ffffff !important; }
-    .bottom-nav-active { color: #10b981 !important; font-weight: 700; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    
-    .msg-bubble { touch-action: pan-y; transition: transform 0.15s ease-out; }
-    .msg-bubble.swiping { transform: translateX(35px); }
+    :root{color-scheme:dark}*{box-sizing:border-box}
+    body{background:#0b0f19;color:#f3f4f6;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+    .tab-active{background:#059669!important;color:white!important}.bottom-nav-active{color:#10b981!important;font-weight:700}
+    .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}
+    .panel{background:#111827;border:1px solid #263244;border-radius:1rem}
+    .field{width:100%;background:#1f2937;border:1px solid #374151;border-radius:.75rem;padding:.75rem;color:white;outline:none}
+    .field:focus{border-color:#10b981}.action{background:#10b981;color:#06120e;font-weight:700;border-radius:.75rem;padding:.6rem .9rem}
+    .muted{color:#9ca3af}.nav-safe{padding-bottom:max(.5rem,env(safe-area-inset-bottom))}
+    button:disabled{opacity:.55;cursor:not-allowed}
   </style>
 </head>
-<body class="h-screen w-screen flex flex-col overflow-hidden select-none m-0 p-0">
+<body class="min-h-screen">
+<header class="h-14 bg-gray-900 border-b border-gray-800 px-4 flex justify-between items-center sticky top-0 z-30">
+  <h1 class="text-lg font-black text-emerald-400"># ROSSAPP</h1>
+  <div class="flex items-center gap-2"><span id="user-status" class="text-xs text-gray-400">Not logged in</span><button id="logout-btn" class="hidden text-xs text-red-400 underline">Logout</button></div>
+</header>
 
-  <!-- TOP HEADER -->
-  <header class="h-14 bg-gray-900 border-b border-gray-800 px-4 flex justify-between items-center z-30 shrink-0">
-    <div class="flex items-center gap-2">
-      <h1 class="text-lg font-black text-emerald-400 tracking-tight"># ROSSAPP</h1>
-    </div>
-    <div class="flex items-center gap-2">
-      <button id="header-create-group-btn" class="hidden bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-xs px-2.5 py-1 rounded-lg transition">+ Group</button>
-      <div id="user-status" class="text-[11px] text-gray-400 flex items-center gap-1">Not logged in</div>
-    </div>
-  </header>
+<main class="max-w-2xl mx-auto p-4 pb-28">
+  <section id="auth-section" class="panel p-6 space-y-4 mt-8">
+    <div class="text-center"><h2 class="text-2xl font-bold">Welcome to RossApp</h2><p class="text-xs muted">Connect, share and chat.</p></div>
+    <input id="auth-email" class="field" type="email" autocomplete="email" placeholder="Email">
+    <input id="auth-password" class="field" type="password" autocomplete="current-password" placeholder="Password">
+    <div class="flex gap-2"><button id="email-login-btn" class="action flex-1">Log in</button><button id="email-signup-btn" class="flex-1 bg-gray-700 rounded-xl font-bold">Sign up</button></div>
+    <button id="google-login-btn" class="w-full bg-white text-gray-900 rounded-xl py-3 font-bold">Continue with Google</button>
+    <button id="copy-app-link-btn" class="w-full bg-gray-800 rounded-xl py-2 text-xs">Copy app link</button>
+  </section>
 
-  <!-- MAIN CONTAINER -->
-  <main class="flex-1 overflow-y-auto p-4 max-w-2xl w-full mx-auto flex flex-col pb-28">
-
-    <!-- AUTH SECTION (Logged Out) -->
-    <div id="auth-section" class="bg-gray-900 p-6 rounded-2xl border border-gray-800 space-y-4 my-auto shadow-2xl">
-      <div class="text-center space-y-1">
-        <h2 class="text-2xl font-bold text-white">Welcome to RossApp</h2>
-        <p class="text-xs text-gray-400">Connect, share feed, and chat live.</p>
-      </div>
-      
-      <!-- Email Login Form -->
-      <div class="space-y-3 pt-2">
-        <div>
-          <label class="text-[10px] font-semibold text-gray-400 uppercase mb-1 block">Email</label>
-          <input id="auth-email" type="email" placeholder="name@example.com" class="w-full p-3 bg-gray-800 border border-gray-700 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500" />
-        </div>
-        
-        <div>
-          <label class="text-[10px] font-semibold text-gray-400 uppercase mb-1 block">Password</label>
-          <div class="relative">
-            <input id="auth-password" type="password" placeholder="••••••••" class="w-full p-3 pr-10 bg-gray-800 border border-gray-700 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500" />
-            <button type="button" id="toggle-password-btn" class="absolute right-3 top-3 text-gray-400 hover:text-white focus:outline-none text-base">
-              👁️
-            </button>
-          </div>
-        </div>
-
-        <div class="flex gap-2 pt-2">
-          <button id="email-login-btn" class="flex-1 bg-emerald-500 hover:bg-emerald-600 font-bold py-3 rounded-xl text-black text-sm transition">Log In</button>
-          <button id="email-signup-btn" class="flex-1 bg-gray-800 hover:bg-gray-700 font-bold py-3 rounded-xl text-white text-sm border border-gray-700 transition">Sign Up</button>
-        </div>
-      </div>
-
-      <div class="text-center text-xs text-gray-500 my-2">OR</div>
-
-      <!-- Google Login -->
-      <button id="google-login-btn" class="w-full bg-white text-gray-900 font-bold py-3 rounded-xl flex justify-center items-center gap-2 hover:bg-gray-100 text-sm transition">
-        <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
-        Sign in with Google
-      </button>
-
-      <button id="copy-app-link-btn" class="w-full bg-gray-800 text-gray-300 hover:text-white font-semibold py-2.5 rounded-xl text-xs transition border border-gray-700 flex items-center justify-center gap-1.5">
-        🔗 Copy App Invite Link
-      </button>
+  <section id="app-section" class="hidden space-y-4">
+    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="top-tabs">
+      <button class="tab-btn tab-active px-3 py-2 rounded-xl text-xs whitespace-nowrap" data-view="feed">Feed</button>
+      <button class="tab-btn bg-gray-800 px-3 py-2 rounded-xl text-xs whitespace-nowrap" data-view="channels">Channels</button>
+      <button class="tab-btn bg-gray-800 px-3 py-2 rounded-xl text-xs whitespace-nowrap" data-view="dms">Messages</button>
+      <button class="tab-btn bg-gray-800 px-3 py-2 rounded-xl text-xs whitespace-nowrap" data-view="groups">Groups</button>
+      <button class="tab-btn bg-gray-800 px-3 py-2 rounded-xl text-xs whitespace-nowrap" data-view="people">People</button>
+      <button class="tab-btn bg-gray-800 px-3 py-2 rounded-xl text-xs whitespace-nowrap" data-view="profile">Profile</button>
+      <button class="tab-btn bg-gray-800 px-3 py-2 rounded-xl text-xs whitespace-nowrap" data-view="saved">Saved</button>
+      <button class="tab-btn bg-gray-800 px-3 py-2 rounded-xl text-xs whitespace-nowrap" data-view="notifications">Alerts <span id="notification-count"></span></button>
     </div>
 
-    <!-- MAIN APP CONTENT (Logged In) -->
-    <div id="app-section" class="flex-1 flex flex-col hidden h-full">
+    <section id="view-feed" class="view space-y-3">
+      <div><h2 class="font-bold">Social feed</h2><p class="text-xs muted">What's happening in RossApp?</p></div>
+      <div class="panel p-3 space-y-2"><textarea id="post-input" maxlength="2000" rows="3" class="field resize-y" placeholder="Share an update..."></textarea><div class="flex justify-between items-center"><span id="post-length" class="text-xs muted">0/2000</span><button id="publish-post-btn" class="action text-sm">Post</button></div></div>
+      <div id="feed-posts-container" class="space-y-3"><p class="muted text-center text-sm">Loading feed...</p></div>
+    </section>
 
-      <!-- 1. SOCIAL FEED TAB VIEW -->
-      <div id="view-feed" class="view-panel flex-1 flex flex-col space-y-4">
-        <div>
-          <h2 class="text-base font-bold text-white">Social Feed</h2>
-          <p class="text-xs text-gray-400">What's happening in RossApp.</p>
-        </div>
+    <section id="view-channels" class="view hidden space-y-3">
+      <h2 class="font-bold">Public channels</h2>
+      <div class="flex gap-2 overflow-x-auto no-scrollbar"><button class="channel-btn tab-active px-3 py-2 rounded-xl text-xs" data-channel="general"># General</button><button class="channel-btn bg-gray-800 px-3 py-2 rounded-xl text-xs" data-channel="unlimited"># Unlimited</button><button class="channel-btn bg-gray-800 px-3 py-2 rounded-xl text-xs" data-channel="memes"># Memes</button></div>
+      <div id="channel-messages" class="panel p-3 min-h-72 max-h-[55vh] overflow-y-auto space-y-2"></div>
+      <div class="flex gap-2"><input id="channel-input" class="field" maxlength="1500" placeholder="Message #general"><button id="send-channel-btn" class="action">Send</button></div>
+    </section>
 
-        <div class="bg-gray-900 border border-gray-800 p-3.5 rounded-2xl space-y-3">
-          <textarea id="feed-post-input" rows="3" placeholder="What is happening?!" class="w-full bg-transparent text-white text-sm focus:outline-none resize-none placeholder-gray-500"></textarea>
-          <div class="flex justify-end items-center border-t border-gray-800/80 pt-2">
-            <button id="publish-post-btn" class="bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-xs px-4 py-2 rounded-xl transition">Post</button>
-          </div>
-        </div>
-
-        <div id="feed-posts-container" class="space-y-3">
-          <div class="text-xs text-gray-500 text-center py-6">Loading feed posts...</div>
-        </div>
+    <section id="view-dms" class="view hidden space-y-3">
+      <h2 class="font-bold">Direct messages</h2>
+      <div id="dm-users-list" class="space-y-2"><input id="search-dm-input" class="field" placeholder="Find a person to message"><div id="users-container-dm" class="space-y-2"></div></div>
+      <div id="dm-chat-box" class="hidden space-y-2">
+        <div class="flex justify-between items-center"><b id="active-dm-target" class="text-emerald-400 text-sm">Chat</b><button id="back-to-users-btn" class="text-xs muted">← People</button></div>
+        <div id="dm-messages" class="panel p-3 min-h-72 max-h-[55vh] overflow-y-auto space-y-2"></div>
+        <div class="flex gap-2"><input id="dm-input" class="field" maxlength="1500" placeholder="Private message"><button id="send-dm-btn" class="action">Send</button></div>
       </div>
+    </section>
 
-      <!-- 2. CHANNELS TAB VIEW -->
-      <div id="view-channels" class="view-panel flex-1 flex flex-col space-y-3 hidden">
-        <div class="flex gap-2 border-b border-gray-800 pb-2 overflow-x-auto no-scrollbar shrink-0">
-          <button class="channel-btn tab-active bg-gray-800 text-gray-300 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap" data-channel="general"># General</button>
-          <button class="channel-btn bg-gray-800 text-gray-300 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap" data-channel="unlimited"># Unlimited chat</button>
-          <button class="channel-btn bg-gray-800 text-gray-300 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap" data-channel="memes"># Memes</button>
-        </div>
-
-        <div id="channel-messages" class="flex-1 bg-gray-900/50 border border-gray-800 rounded-2xl p-3 overflow-y-auto space-y-3 min-h-[300px]">
-          <div class="text-gray-500 text-center py-8 text-xs">Loading channel messages...</div>
-        </div>
-
-        <div class="flex flex-col gap-1.5 pt-1 shrink-0">
-          <div id="channel-reply-preview" class="hidden text-[11px] bg-gray-800/80 p-2 rounded-lg text-emerald-400 flex justify-between items-center border border-gray-700">
-            <span id="channel-reply-text">Replying...</span>
-            <button id="cancel-channel-reply" class="text-gray-400 hover:text-white">✕</button>
-          </div>
-          <div class="flex gap-2">
-            <input id="channel-input" type="text" placeholder="Message #general... (Swipe right on msg to reply)" class="flex-1 p-3 bg-gray-900 border border-gray-800 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500" />
-            <button id="send-channel-btn" class="bg-emerald-500 hover:bg-emerald-600 text-black font-bold px-5 py-3 rounded-xl text-sm transition">Send</button>
-          </div>
-        </div>
+    <section id="view-groups" class="view hidden space-y-3">
+      <div class="flex justify-between items-center"><div><h2 class="font-bold">Groups</h2><p class="text-xs muted">Private spaces for your communities.</p></div><button id="create-group-btn" class="action text-xs">+ Create</button></div>
+      <div id="groups-list-container" class="space-y-2"><div id="groups-container" class="space-y-2"></div></div>
+      <div id="group-chat-box" class="hidden space-y-2">
+        <div class="flex justify-between"><b id="active-group-target" class="text-emerald-400 text-sm"></b><button id="back-to-groups-btn" class="text-xs muted">← Groups</button></div>
+        <div id="group-messages" class="panel p-3 min-h-72 max-h-[55vh] overflow-y-auto space-y-2"></div>
+        <div class="flex gap-2"><input id="group-input" class="field" maxlength="1500" placeholder="Message group"><button id="send-group-btn" class="action">Send</button></div>
+        <div class="flex gap-2"><button id="copy-group-invite-btn" class="bg-gray-800 rounded-xl px-3 py-2 text-xs">Copy invite</button><button id="leave-group-btn" class="bg-gray-800 rounded-xl px-3 py-2 text-xs text-red-300">Leave group</button></div>
       </div>
+    </section>
 
-      <!-- 3. DIRECT MESSAGES TAB VIEW -->
-      <div id="view-dms" class="view-panel flex-1 flex flex-col space-y-3 hidden">
-        <div class="shrink-0">
-          <h2 class="text-base font-bold text-white">Direct messages</h2>
-          <p class="text-xs text-gray-400">Private one-to-one conversations.</p>
-        </div>
+    <section id="view-people" class="view hidden space-y-3">
+      <h2 class="font-bold">People</h2><input id="search-people-input" class="field" placeholder="Search by name"><div id="people-list-container" class="space-y-2"></div>
+    </section>
 
-        <div id="dm-chat-box" class="flex-1 flex flex-col space-y-3 hidden">
-          <div class="flex justify-between items-center border-b border-gray-800 pb-2 shrink-0 relative">
-            <span id="active-dm-target" class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">Chat</span>
-            
-            <div class="flex items-center gap-2">
-              <div class="relative">
-                <button id="dm-menu-trigger" class="text-gray-400 hover:text-white px-2 py-1 text-base font-bold">⋮</button>
-                <div id="dm-action-dropdown" class="hidden absolute right-0 top-7 bg-gray-900 border border-gray-800 rounded-xl shadow-2xl py-1.5 w-36 z-50 text-xs">
-                  <button id="copy-dm-link-btn" class="w-full text-left px-3 py-1.5 text-gray-300 hover:bg-gray-800 flex items-center gap-2">🔗 Copy Link</button>
-                  <button id="close-dm-session-btn" class="w-full text-left px-3 py-1.5 text-gray-300 hover:bg-gray-800 flex items-center gap-2">❌ Close Chat</button>
-                </div>
-              </div>
-              <button id="back-to-users-btn" class="text-xs text-gray-400 hover:text-white">← Back</button>
-            </div>
-          </div>
-          <div id="dm-messages" class="flex-1 bg-gray-900/50 border border-gray-800 rounded-2xl p-3 overflow-y-auto space-y-3 min-h-[300px]"></div>
-          
-          <div class="flex flex-col gap-1.5 shrink-0">
-            <div id="dm-reply-preview" class="hidden text-[11px] bg-gray-800/80 p-2 rounded-lg text-emerald-400 flex justify-between items-center border border-gray-700">
-              <span id="dm-reply-text">Replying...</span>
-              <button id="cancel-dm-reply" class="text-gray-400 hover:text-white">✕</button>
-            </div>
-            <div class="flex gap-2">
-              <input id="dm-input" type="text" placeholder="Type a private message..." class="flex-1 p-3 bg-gray-900 border border-gray-800 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500" />
-              <button id="send-dm-btn" class="bg-emerald-500 hover:bg-emerald-600 text-black font-bold px-5 py-3 rounded-xl text-sm transition">Send</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="dm-users-list" class="space-y-2 flex-1 overflow-y-auto">
-          <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">YOUR CONVERSATIONS</p>
-          <div id="users-container-dm" class="space-y-2">
-            <div class="text-xs text-gray-500 py-4 text-center">Loading user list...</div>
-          </div>
-        </div>
+    <section id="view-profile" class="view hidden space-y-3">
+      <h2 class="font-bold">Your profile</h2><div class="panel p-4 space-y-3">
+        <div class="flex items-center gap-3"><img id="profile-avatar-preview" class="w-16 h-16 rounded-full object-cover bg-gray-800" alt="Profile avatar"><div><b id="profile-email" class="text-sm"></b><p class="text-xs muted">Your public profile</p></div></div>
+        <label class="text-xs muted">Profile picture (max 2MB)<input id="profile-file-input" type="file" accept="image/png,image/jpeg,image/webp" class="block w-full text-xs mt-1"></label>
+        <label class="text-xs muted">Display name<input id="profile-name" class="field mt-1" maxlength="40"></label>
+        <label class="text-xs muted">Bio<textarea id="profile-bio" class="field mt-1" maxlength="240" rows="3"></textarea></label>
+        <button id="save-profile-btn" class="action w-full">Save profile</button>
       </div>
-
-      <!-- 4. GROUPS TAB VIEW -->
-      <div id="view-groups" class="view-panel flex-1 flex flex-col space-y-3 hidden">
-        <div class="flex justify-between items-center shrink-0">
-          <div>
-            <h2 class="text-base font-bold text-white">My groups</h2>
-            <p class="text-xs text-gray-400">Private group spaces, separate from public channels.</p>
-          </div>
-          <button id="open-create-group-modal-btn" class="bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-xs px-3.5 py-2 rounded-xl transition">+ Create group</button>
-        </div>
-
-        <div id="group-chat-box" class="flex-1 flex flex-col space-y-3 hidden">
-          <div class="flex justify-between items-center border-b border-gray-800 pb-2 shrink-0">
-            <span id="active-group-target" class="text-xs font-bold text-emerald-400">Group</span>
-            
-            <div class="flex items-center gap-2">
-              <div class="relative">
-                <button id="group-menu-trigger" class="text-gray-400 hover:text-white px-2 py-1 text-base font-bold">⋮</button>
-                <div id="group-action-dropdown" class="hidden absolute right-0 top-7 bg-gray-900 border border-gray-800 rounded-xl shadow-2xl py-1.5 w-44 z-50 text-xs">
-                  <button id="copy-group-invite-btn" class="w-full text-left px-3 py-1.5 text-emerald-400 hover:bg-gray-800">🔗 Copy Group Link</button>
-                  <button id="leave-group-action" class="w-full text-left px-3 py-1.5 text-yellow-500 hover:bg-gray-800">🚪 Leave Group</button>
-                  <button id="delete-group-action" class="w-full text-left px-3 py-1.5 text-red-400 hover:bg-gray-800 hidden">🗑️ Delete Group</button>
-                </div>
-              </div>
-              <button id="back-to-groups-btn" class="text-xs text-gray-400 hover:text-white">← Back</button>
-            </div>
-          </div>
-          <div id="group-messages" class="flex-1 bg-gray-900/50 border border-gray-800 rounded-2xl p-3 overflow-y-auto space-y-3 min-h-[300px]"></div>
-          
-          <div class="flex flex-col gap-1.5 shrink-0">
-            <div id="group-reply-preview" class="hidden text-[11px] bg-gray-800/80 p-2 rounded-lg text-emerald-400 flex justify-between items-center border border-gray-700">
-              <span id="group-reply-text">Replying...</span>
-              <button id="cancel-group-reply" class="text-gray-400 hover:text-white">✕</button>
-            </div>
-            <div class="flex gap-2">
-              <input id="group-input" type="text" placeholder="Message group..." class="flex-1 p-3 bg-gray-900 border border-gray-800 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500" />
-              <button id="send-group-btn" class="bg-emerald-500 hover:bg-emerald-600 text-black font-bold px-5 py-3 rounded-xl text-sm transition">Send</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="groups-list-container" class="space-y-2 flex-1 overflow-y-auto">
-          <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">YOUR GROUP SPACES</p>
-          <div id="groups-container" class="space-y-2">
-            <div class="text-xs text-gray-500 py-4 text-center">No groups found yet. Create one above!</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 5. PEOPLE TAB VIEW -->
-      <div id="view-people" class="view-panel flex-1 flex flex-col space-y-3 hidden">
-        <div class="shrink-0">
-          <h2 class="text-base font-bold text-white">People</h2>
-          <p class="text-xs text-gray-400">Find people on RossApp and see who is real-time active.</p>
-        </div>
-
-        <input id="search-people-input" type="text" placeholder="Search people by username..." class="w-full p-3 bg-gray-900 border border-gray-800 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500 shrink-0" />
-
-        <div id="people-list-container" class="space-y-2 pt-1 flex-1 overflow-y-auto">
-          <div class="text-xs text-gray-500 text-center py-4">Loading community members...</div>
-        </div>
-      </div>
-
-    </div>
-
-  </main>
-
-  <!-- BOTTOM NAVIGATION BAR (6 TABS) -->
-  <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 h-16 bg-gray-900 border-t border-gray-800 flex justify-around items-center px-2 z-40 hidden">
-    <button class="nav-tab-btn bottom-nav-active flex flex-col items-center gap-0.5 text-[11px] text-gray-400" data-target="view-feed">
-      <span class="text-base leading-none">🐦</span>
-      <span>Feed</span>
-    </button>
-    <button class="nav-tab-btn flex flex-col items-center gap-0.5 text-[11px] text-gray-400" data-target="view-channels">
-      <span class="text-base leading-none">#</span>
-      <span>Channels</span>
-    </button>
-    <button class="nav-tab-btn flex flex-col items-center gap-0.5 text-[11px] text-gray-400" data-target="view-dms">
-      <span class="text-base leading-none">✉️</span>
-      <span>DMs</span>
-    </button>
-    <button class="nav-tab-btn flex flex-col items-center gap-0.5 text-[11px] text-gray-400" data-target="view-groups">
-      <span class="text-base leading-none">◈</span>
-      <span>Groups</span>
-    </button>
-    <button class="nav-tab-btn flex flex-col items-center gap-0.5 text-[11px] text-gray-400" data-target="view-people">
-      <span class="text-base leading-none">⦿</span>
-      <span>People</span>
-    </button>
-    <button id="nav-profile-btn" class="flex flex-col items-center gap-0.5 text-[11px] text-gray-400">
-      <span class="text-base leading-none">👤</span>
-      <span>Profile</span>
-    </button>
-  </nav>
-
-  <!-- PROFILE MODAL -->
-  <div id="profile-modal" class="fixed inset-0 bg-black/80 flex items-center justify-center hidden p-4 z-50">
-    <div class="bg-gray-900 border border-gray-800 p-6 rounded-2xl w-full max-w-md space-y-4 shadow-2xl">
-      <div>
-        <h3 class="text-xl font-bold text-white">Your profile</h3>
-        <p class="text-xs text-gray-400">Update how other people see you.</p>
-      </div>
-      
-      <div class="space-y-2">
-        <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">PROFILE PICTURE</label>
-        <div class="flex items-center gap-4">
-          <img id="profile-avatar-preview" src="https://via.placeholder.com/100" class="w-16 h-16 rounded-full object-cover border-2 border-emerald-500 shadow-md" />
-          <div class="space-y-1 flex-1">
-            <input id="profile-file-input" type="file" accept="image/*" class="text-xs text-gray-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-gray-800 file:text-gray-200 hover:file:bg-gray-700 w-full" />
-            <p class="text-[10px] text-gray-500">JPG, PNG or WebP; saved directly in cloud.</p>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">DISPLAY NAME</label>
-        <input id="profile-name" type="text" class="w-full p-3 bg-gray-800 border border-gray-700 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500" />
-      </div>
-
-      <div>
-        <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">ABOUT YOU</label>
-        <textarea id="profile-bio" rows="3" class="w-full p-3 bg-gray-800 border border-gray-700 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500"></textarea>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="close-profile-btn" class="px-4 py-2.5 bg-gray-800 hover:bg-gray-700 rounded-xl text-gray-300 text-sm font-semibold transition">Cancel</button>
-        <button id="save-profile-btn" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-black font-bold rounded-xl text-sm transition">Save profile</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- CREATE GROUP MODAL -->
-  <div id="create-group-modal" class="fixed inset-0 bg-black/80 flex items-center justify-center hidden p-4 z-50">
-    <div class="bg-gray-900 border border-gray-800 p-6 rounded-2xl w-full max-w-md space-y-4 shadow-2xl">
-      <div>
-        <h3 class="text-lg font-bold text-white">Create a Group Space</h3>
-        <p class="text-xs text-gray-400">Only group members can read or send messages.</p>
-      </div>
-      
-      <div>
-        <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">GROUP NAME</label>
-        <input id="group-name-input" type="text" placeholder="e.g. Form 5 (JPM)" class="w-full p-3 bg-gray-800 border border-gray-700 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500" />
-      </div>
-
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="close-create-group-btn" class="px-4 py-2.5 bg-gray-800 hover:bg-gray-700 rounded-xl text-gray-300 text-sm font-semibold transition">Cancel</button>
-        <button id="confirm-create-group-btn" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-black font-bold rounded-xl text-sm transition">Create Group</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- FIREBASE SCRIPT LOGIC -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { 
-      getAuth, 
-      signInWithPopup, 
-      GoogleAuthProvider, 
-      signInWithEmailAndPassword, 
-      createUserWithEmailAndPassword, 
-      signOut, 
-      onAuthStateChanged 
-    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-    import { 
-      getFirestore, 
-      collection, 
-      doc, 
-      setDoc, 
-      getDoc,
-      getDocs,
-      addDoc, 
-      deleteDoc,
-      query, 
-      where, 
-      onSnapshot, 
-      serverTimestamp,
-      updateDoc,
-      arrayUnion,
-      arrayRemove
-    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCbRdUKuoewEKgr-NzHN2nhxeQwCxPSaRk",
-      authDomain: "rossapp-7fa7b.firebaseapp.com",
-      projectId: "rossapp-7fa7b",
-      storageBucket: "rossapp-7fa7b.firebasestorage.app",
-      messagingSenderId: "510967530207",
-      appId: "1:510967530207:web:baefad473d574f08ee5f6a",
-      measurementId: "G-Z2GCLKR37X"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const googleProvider = new GoogleAuthProvider();
-
-    let currentUser = null;
-    let currentChannel = "general";
-    let activeDMTargetUID = null;
-    let activeGroupID = null;
-    let activeGroupData = null;
-    let base64AvatarString = "";
-    let allUsersCache = [];
-
-    let activeChannelReply = null;
-    let activeDMReply = null;
-    let activeGroupReply = null;
-
-    let unsubChannel = null;
-    let unsubDM = null;
-    let unsubGroup = null;
-    let unsubFeed = null;
-function showToast(message) {
-  const toast = document.getElementById('custom-toast');
-  const toastMsg = document.getElementById('toast-message');
-  if (!toast || !toastMsg) return;
-  
-  toastMsg.textContent = message;
-  toast.classList.remove('hidden');
-  
-  setTimeout(() => {
-    toast.classList.add('hidden');
-  }, 3000);
-}
-
-    const authSection = document.getElementById('auth-section');
-    const appSection = document.getElementById('app-section');
-    const bottomNav = document.getElementById('bottom-nav');
-    const userStatus = document.getElementById('user-status');
-    const headerCreateGroupBtn = document.getElementById('header-create-group-btn');
-
-    // --- ACCURATE REAL-TIME PRESENCE ENGINE (Heartbeat based) ---
-    async function setPresence(status) {
-      if (!currentUser) return;
-      try {
-        await setDoc(doc(db, "users", currentUser.uid), {
-          status: status,
-          lastHeartbeat: Date.now()
-        }, { merge: true });
-      } catch (e) {
-        console.error("Presence error", e);
-      }
-    }
-
-    setInterval(() => { if (currentUser) setPresence("online"); }, 20000);
-    window.addEventListener("beforeunload", () => setPresence("offline"));
-
-    function getStatusBadgeHTML(u) {
-      const now = Date.now();
-      const lastHb = u.lastHeartbeat || 0;
-      const isOnline = u.status === "online" && (now - lastHb < 120000);
-
-      return isOnline 
-        ? `<span class="inline-flex items-center gap-1 text-[10px] text-emerald-400 font-medium"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> online</span>`
-        : `<span class="inline-flex items-center gap-1 text-[10px] text-gray-500"><span class="w-2 h-2 rounded-full bg-gray-600"></span> offline</span>`;
-    }
-
-    function formatTime(ts) {
-      if (!ts) return '';
-      const date = ts.toDate ? ts.toDate() : new Date(ts);
-      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    }
-
-    // --- PASSWORD VISIBILITY TOGGLE ---
-    const authPasswordInput = document.getElementById('auth-password');
-    const togglePasswordBtn = document.getElementById('toggle-password-btn');
-    
-    togglePasswordBtn.addEventListener('click', () => {
-      const type = authPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-      authPasswordInput.setAttribute('type', type);
-      togglePasswordBtn.textContent = type === 'password' ? '👁️' : '🙈';
-    });
-
-    document.getElementById('copy-app-link-btn').addEventListener('click', () => {
-      navigator.clipboard.writeText(window.location.origin + window.location.pathname);
-      showToast("App invite link copied to clipboard!");
-    });
-
-    document.getElementById('google-login-btn').addEventListener('click', async () => {
-      try {
-        await signInWithPopup(auth, googleProvider);
-      } catch (err) {
-        showToast("Google Login Error: " + err.message);
-      }
-    });
-
-    document.getElementById('email-login-btn').addEventListener('click', async () => {
-      const email = document.getElementById('auth-email').value;
-      const password = authPasswordInput.value;
-      if(!email || !password) return showToast("Please enter email and password");
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-      } catch (err) {
-        showToast("Login failed: " + err.message);
-      }
-    });
-
-    document.getElementById('email-signup-btn').addEventListener('click', async () => {
-      const email = document.getElementById('auth-email').value;
-      const password = authPasswordInput.value;
-      if(!email || !password) return showToast("Please enter email and password");
-      try {
-        await createUserWithEmailAndPassword(auth, email, password);
-      } catch (err) {
-        showToast("Signup failed: " + err.message);
-      }
-    });
-
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        currentUser = user;
-        authSection.classList.add('hidden');
-        appSection.classList.remove('hidden');
-        bottomNav.classList.remove('hidden');
-        headerCreateGroupBtn.classList.remove('hidden');
-        
-        userStatus.innerHTML = `<span class="font-bold text-white">${user.displayName || user.email.split('@')[0]}</span> <button id="logout-btn" class="text-red-400 underline ml-1">Logout</button>`;
-        document.getElementById('logout-btn').addEventListener('click', async () => {
-          await setPresence("offline");
-          signOut(auth);
-        });
-
-        await syncUserProfileDoc(user);
-        await setPresence("online");
-        
-        // Handle Direct Group Invite Link Param (?group=ID)
-        const urlParams = new URLSearchParams(window.location.search);
-        const inviteGroupId = urlParams.get('group');
-        if (inviteGroupId) {
-          try {
-            const groupRef = doc(db, "groups", inviteGroupId);
-            const groupSnap = await getDoc(groupRef);
-            if (groupSnap.exists()) {
-              await updateDoc(groupRef, {
-                members: arrayUnion(currentUser.uid)
-              });
-              window.history.replaceState({}, document.title, window.location.pathname);
-              openGroupChat(inviteGroupId, { id: inviteGroupId, ...groupSnap.data() });
-              document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
-              document.getElementById('view-groups').classList.remove('hidden');
-            }
-          } catch (e) {
-            console.error("Invite join error", e);
-          }
-        }
-
-        loadFeedPosts();
-        loadChannelMessages(currentChannel);
-        listenToPeopleAndDMs();
-        loadGroups();
-      } else {
-        currentUser = null;
-        authSection.classList.remove('hidden');
-        appSection.classList.add('hidden');
-        bottomNav.classList.add('hidden');
-        headerCreateGroupBtn.classList.add('hidden');
-        userStatus.textContent = 'Not logged in';
-      }
-    });
-
-    async function syncUserProfileDoc(user) {
-      const userRef = doc(db, "users", user.uid);
-      const snap = await getDoc(userRef);
-      if (!snap.exists()) {
-        const isCEO = user.email.includes("rossankheed");
-        await setDoc(userRef, {
-          uid: user.uid,
-          displayName: user.displayName || user.email.split('@')[0],
-          email: user.email,
-          photoURL: user.photoURL || "https://via.placeholder.com/100",
-          bio: isCEO ? "The CEO and founder of ROSSAPP" : "Hey there! I am using RossApp.",
-          status: "online"
-        }, { merge: true });
-      }
-    }
-
-    document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const targetId = btn.getAttribute('data-target');
-        
-        document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('bottom-nav-active'));
-        btn.classList.add('bottom-nav-active');
-
-        document.querySelectorAll('.view-panel').forEach(panel => panel.classList.add('hidden'));
-        document.getElementById(targetId).classList.remove('hidden');
-      });
-    });
-
-    // --- SOCIAL FEED LOGIC ---
-    document.getElementById('publish-post-btn').addEventListener('click', async () => {
-      const input = document.getElementById('feed-post-input');
-      const text = input.value.trim();
-      if (!text || !currentUser) return;
-
-      const userDoc = (await getDoc(doc(db, "users", currentUser.uid))).data();
-
-      try {
-        await addDoc(collection(db, "posts"), {
-          text: text,
-          uid: currentUser.uid,
-          username: userDoc?.displayName || currentUser.email.split('@')[0],
-          photoURL: userDoc?.photoURL || "https://via.placeholder.com/100",
-          likes: [],
-          timestamp: serverTimestamp()
-        });
-        input.value = "";
-      } catch (err) {
-        alert("Failed to post: " + err.message);
-      }
-    });
-
-    function loadFeedPosts() {
-      if (unsubFeed) unsubFeed();
-      const container = document.getElementById('feed-posts-container');
-
-      unsubFeed = onSnapshot(collection(db, "posts"), (snapshot) => {
-        container.innerHTML = "";
-        let docs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        docs.sort((a, b) => (b.timestamp?.toMillis?.() || 0) - (a.timestamp?.toMillis?.() || 0));
-
-        if (docs.length === 0) {
-          container.innerHTML = `<div class="text-xs text-gray-500 text-center py-6">No posts yet. Be the first to share something!</div>`;
-          return;
-        }
-
-        docs.forEach(post => {
-          const likesList = post.likes || [];
-          const hasLiked = likesList.includes(currentUser.uid);
-          const likeCount = likesList.length;
-          const isMyPost = post.uid === currentUser.uid;
-
-          const card = document.createElement('div');
-          card.className = "bg-gray-900 border border-gray-800 p-4 rounded-2xl space-y-3 shadow-sm";
-          card.innerHTML = `
-            <div class="flex items-start justify-between">
-              <div class="flex items-start gap-3">
-                <img src="${post.photoURL || 'https://via.placeholder.com/100'}" class="w-10 h-10 rounded-full object-cover border border-emerald-500/40" />
-                <div>
-                  <div class="text-xs font-bold text-white flex items-center gap-2">
-                    ${post.username || 'User'} 
-                    <span class="text-[10px] text-gray-500 font-normal">${formatTime(post.timestamp)}</span>
-                  </div>
-                  <div class="text-xs text-gray-200 mt-1 leading-relaxed whitespace-pre-wrap">${post.text}</div>
-                </div>
-              </div>
-              ${isMyPost ? `<button class="delete-post-btn text-gray-500 hover:text-red-400 text-sm" data-id="${post.id}">🗑️</button>` : ''}
-            </div>
-            
-            <div class="flex items-center gap-6 pt-2 border-t border-gray-800/60 text-xs text-gray-400">
-              <button class="like-post-btn flex items-center gap-1.5 hover:text-emerald-400 transition" data-id="${post.id}">
-                <span>${hasLiked ? '❤️' : '🤍'}</span>
-                <span>${likeCount}</span>
-              </button>
-              <button class="toggle-comments-btn flex items-center gap-1.5 hover:text-emerald-400 transition" data-id="${post.id}">
-                <span>💬</span>
-                <span>Comments</span>
-              </button>
-            </div>
-
-            <div id="comments-section-${post.id}" class="hidden space-y-3 pt-3 border-t border-gray-800/60">
-              <div id="comments-list-${post.id}" class="space-y-2 max-h-48 overflow-y-auto">
-                <div class="text-[11px] text-gray-500 text-center py-2">Loading comments...</div>
-              </div>
-              <div class="flex gap-2">
-                <input type="text" id="comment-input-${post.id}" placeholder="Write a reply..." class="flex-1 p-2.5 bg-gray-800 border border-gray-700 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500" />
-                <button class="send-comment-btn bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-xs px-3.5 py-2.5 rounded-xl transition" data-id="${post.id}">Reply</button>
-              </div>
-            </div>
-          `;
-          container.appendChild(card);
-        });
-
-        document.querySelectorAll('.delete-post-btn').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            const postId = btn.getAttribute('data-id');
-            if (confirm("Delete this post?")) {
-              await deleteDoc(doc(db, "posts", postId));
-            }
-          });
-        });
-
-        document.querySelectorAll('.like-post-btn').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            const postId = btn.getAttribute('data-id');
-            const postRef = doc(db, "posts", postId);
-            const postDoc = await getDoc(postRef);
-            if (!postDoc.exists()) return;
-
-            let currentLikes = postDoc.data().likes || [];
-            if (currentLikes.includes(currentUser.uid)) {
-              currentLikes = currentLikes.filter(id => id !== currentUser.uid);
-            } else {
-              currentLikes.push(currentUser.uid);
-            }
-            await updateDoc(postRef, { likes: currentLikes });
-          });
-        });
-
-        document.querySelectorAll('.toggle-comments-btn').forEach(btn => {
-          btn.addEventListener('click', (e) => {
-            const postId = btn.getAttribute('data-id');
-            const commentSec = document.getElementById(`comments-section-${postId}`);
-            commentSec.classList.toggle('hidden');
-            if (!commentSec.classList.contains('hidden')) {
-              loadPostComments(postId);
-            }
-          });
-        });
-
-        document.querySelectorAll('.send-comment-btn').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            const postId = btn.getAttribute('data-id');
-            const inputEl = document.getElementById(`comment-input-${postId}`);
-            const commentText = inputEl.value.trim();
-            if (!commentText) return;
-
-            const userDoc = (await getDoc(doc(db, "users", currentUser.uid))).data();
-
-            await addDoc(collection(db, "posts", postId, "comments"), {
-              text: commentText,
-              uid: currentUser.uid,
-              username: userDoc?.displayName || currentUser.email.split('@')[0],
-              photoURL: userDoc?.photoURL || "https://via.placeholder.com/100",
-              timestamp: serverTimestamp()
-            });
-            inputEl.value = "";
-          });
-        });
-      });
-    }
-
-    function loadPostComments(postId) {
-      const commentsContainer = document.getElementById(`comments-list-${postId}`);
-      const q = query(collection(db, "posts", postId, "comments"));
-      
-      onSnapshot(q, (snapshot) => {
-        commentsContainer.innerHTML = "";
-        let comments = snapshot.docs.map(d => d.data());
-        comments.sort((a, b) => (a.timestamp?.toMillis?.() || 0) - (b.timestamp?.toMillis?.() || 0));
-
-        if (comments.length === 0) {
-          commentsContainer.innerHTML = `<div class="text-[11px] text-gray-500 text-center py-2">No replies yet. Be the first!</div>`;
-          return;
-        }
-
-        comments.forEach(com => {
-          const div = document.createElement('div');
-          div.className = "flex items-start gap-2 bg-gray-800/40 p-2 rounded-xl text-xs";
-          div.innerHTML = `
-            <img src="${com.photoURL || 'https://via.placeholder.com/100'}" class="w-6 h-6 rounded-full object-cover mt-0.5 border border-emerald-500/40" />
-            <div class="flex-1">
-              <div class="font-bold text-emerald-400 text-[11px] flex justify-between">
-                <span>${com.username || 'User'}</span>
-                <span class="text-[9px] text-gray-500 font-normal">${formatTime(com.timestamp)}</span>
-              </div>
-              <div class="text-gray-200 text-xs mt-0.5 leading-relaxed">${com.text}</div>
-            </div>
-          `;
-          commentsContainer.appendChild(div);
-        });
-      });
-    }
-
-    // --- SWIPE-TO-REPLY GESTURE HELPER ---
-    function makeSwipeable(el, replyCallback) {
-      let startX = 0;
-      el.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, {passive: true});
-      el.addEventListener('touchmove', e => {
-        let diff = e.touches[0].clientX - startX;
-        if (diff > 0 && diff < 80) {
-          el.style.transform = `translateX(${diff}px)`;
-        }
-      }, {passive: true});
-      el.addEventListener('touchend', e => {
-        let diff = e.changedTouches[0].clientX - startX;
-        el.style.transform = `translateX(0px)`;
-        if (diff > 50) {
-          replyCallback();
-        }
-      });
-    }
-
-    // --- CHANNELS TAB LOGIC ---
-    document.querySelectorAll('.channel-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        document.querySelectorAll('.channel-btn').forEach(b => b.classList.remove('tab-active'));
-        e.target.classList.add('tab-active');
-        currentChannel = e.target.getAttribute('data-channel');
-        document.getElementById('channel-input').placeholder = `Message #${currentChannel}...`;
-        loadChannelMessages(currentChannel);
-      });
-    });
-
-    document.getElementById('cancel-channel-reply').addEventListener('click', () => {
-      activeChannelReply = null;
-      document.getElementById('channel-reply-preview').classList.add('hidden');
-    });
-
-    function loadChannelMessages(channel) {
-      if (unsubChannel) unsubChannel();
-      const container = document.getElementById('channel-messages');
-
-      const q = query(collection(db, "messages"), where("channel", "==", channel));
-      unsubChannel = onSnapshot(q, (snapshot) => {
-        container.innerHTML = "";
-        let docs = snapshot.docs.map(d => d.data());
-        docs.sort((a, b) => (a.timestamp?.toMillis?.() || 0) - (b.timestamp?.toMillis?.() || 0));
-
-        if (docs.length === 0) {
-          container.innerHTML = `<div class="text-gray-500 text-center py-8 text-xs">No messages in #${channel} yet. Be the first to chat!</div>`;
-          return;
-        }
-
-        docs.forEach(msg => {
-          const div = document.createElement('div');
-          div.className = "msg-bubble flex items-start gap-2.5 bg-gray-800/50 p-2.5 rounded-xl text-xs border border-gray-800 relative";
-          div.innerHTML = `
-            <img src="${msg.photoURL || 'https://via.placeholder.com/100'}" class="w-8 h-8 rounded-full object-cover mt-0.5 border border-emerald-500/40 shadow-sm" />
-            <div class="flex-1">
-              <div class="font-bold text-emerald-400 flex justify-between items-center">
-                <span>${msg.username || 'User'}</span>
-                <span class="text-[10px] text-gray-500 font-normal">${formatTime(msg.timestamp)}</span>
-              </div>
-              ${msg.replyTo ? `<div class="text-[10px] text-gray-400 bg-gray-900/60 p-1 rounded my-1 border-l-2 border-emerald-500">Replying to: ${msg.replyTo}</div>` : ''}
-              <div class="text-gray-200 mt-0.5 leading-relaxed">${msg.text}</div>
-            </div>
-          `;
-
-          makeSwipeable(div, () => {
-            activeChannelReply = msg.text;
-            document.getElementById('channel-reply-text').textContent = `Replying to: "${msg.text.substring(0,25)}..."`;
-            document.getElementById('channel-reply-preview').classList.remove('hidden');
-            document.getElementById('channel-input').focus();
-          });
-
-          container.appendChild(div);
-        });
-        container.scrollTop = container.scrollHeight;
-      });
-    }
-
-    document.getElementById('send-channel-btn').addEventListener('click', async () => {
-      const input = document.getElementById('channel-input');
-      const text = input.value.trim();
-      if (!text || !currentUser) return;
-
-      const userDoc = (await getDoc(doc(db, "users", currentUser.uid))).data();
-
-      const payload = {
-        text: text,
-        channel: currentChannel,
-        uid: currentUser.uid,
-        username: userDoc?.displayName || currentUser.email.split('@')[0],
-        photoURL: userDoc?.photoURL || "",
-        timestamp: serverTimestamp()
-      };
-
-      if (activeChannelReply) {
-        payload.replyTo = activeChannelReply;
-        activeChannelReply = null;
-        document.getElementById('channel-reply-preview').classList.add('hidden');
-      }
-
-      await addDoc(collection(db, "messages"), payload);
-      input.value = "";
-    });
-
-    // --- PEOPLE & DIRECT MESSAGES TAB ---
-    function listenToPeopleAndDMs() {
-      onSnapshot(collection(db, "users"), (snapshot) => {
-        allUsersCache = snapshot.docs.map(doc => doc.data()).filter(u => u.uid !== currentUser.uid);
-        renderPeopleAndDMs(allUsersCache);
-      });
-    }
-
-    function renderPeopleAndDMs(users) {
-      const peopleContainer = document.getElementById('people-list-container');
-      const dmUsersContainer = document.getElementById('users-container-dm');
-
-      peopleContainer.innerHTML = "";
-      dmUsersContainer.innerHTML = "";
-
-      if(users.length === 0) {
-        peopleContainer.innerHTML = `<div class="text-xs text-gray-500 text-center py-4">No users found.</div>`;
-        dmUsersContainer.innerHTML = `<div class="text-xs text-gray-500 text-center py-4">No conversations yet.</div>`;
-        return;
-      }
-
-      users.forEach((u) => {
-        const userCardHTML = `
-          <div class="flex items-center justify-between bg-gray-900 border border-gray-800 p-3 rounded-2xl shadow-sm">
-            <div class="flex items-center gap-3">
-              <div class="relative">
-                <img src="${u.photoURL || 'https://via.placeholder.com/100'}" class="w-10 h-10 rounded-full object-cover border border-emerald-500/40" />
-              </div>
-              <div>
-                <div class="text-xs font-bold text-white flex items-center gap-1.5">${u.displayName || u.email} ${getStatusBadgeHTML(u)}</div>
-                <div class="text-[10px] text-gray-400 truncate max-w-[150px] mt-0.5">${u.bio || 'No bio provided.'}</div>
-              </div>
-            </div>
-            <button class="start-dm-btn bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-xs px-3.5 py-1.5 rounded-xl transition" data-uid="${u.uid}" data-name="${u.displayName || u.email}">Message</button>
-          </div>
-        `;
-
-        peopleContainer.innerHTML += userCardHTML;
-        dmUsersContainer.innerHTML += userCardHTML;
-      });
-
-      document.querySelectorAll('.start-dm-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          const targetUID = e.target.getAttribute('data-uid');
-          const targetName = e.target.getAttribute('data-name');
-          openDMChat(targetUID, targetName);
-        });
-      });
-    }
-
-    document.getElementById('search-people-input').addEventListener('input', (e) => {
-      const queryStr = e.target.value.toLowerCase().trim();
-      const filtered = allUsersCache.filter(u => 
-        (u.displayName && u.displayName.toLowerCase().includes(queryStr)) ||
-        (u.email && u.email.toLowerCase().includes(queryStr))
-      );
-      renderPeopleAndDMs(filtered);
-    });
-
-    // --- DM 3-DOTS MENU CONTROL ---
-    const dmMenuTrigger = document.getElementById('dm-menu-trigger');
-    const dmActionDropdown = document.getElementById('dm-action-dropdown');
-
-    dmMenuTrigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      dmActionDropdown.classList.toggle('hidden');
-    });
-
-    document.addEventListener('click', () => dmActionDropdown.classList.add('hidden'));
-
-    document.getElementById('copy-dm-link-btn').addEventListener('click', () => {
-      navigator.clipboard.writeText(window.location.origin + window.location.pathname);
-      alert("Chat invite link copied!");
-    });
-
-    document.getElementById('close-dm-session-btn').addEventListener('click', () => {
-      document.getElementById('dm-chat-box').classList.add('hidden');
-      document.getElementById('dm-users-list').classList.remove('hidden');
-    });
-
-    document.getElementById('cancel-dm-reply').addEventListener('click', () => {
-      activeDMReply = null;
-      document.getElementById('dm-reply-preview').classList.add('hidden');
-    });
-
-    function openDMChat(targetUID, targetName) {
-      activeDMTargetUID = targetUID;
-      document.getElementById('dm-users-list').classList.add('hidden');
-      document.getElementById('dm-chat-box').classList.remove('hidden');
-
-      const targetUser = allUsersCache.find(u => u.uid === targetUID);
-      document.getElementById('active-dm-target').innerHTML = `Chat with @${targetName} ${targetUser ? getStatusBadgeHTML(targetUser) : ''}`;
-
-      document.querySelectorAll('.view-panel').forEach(panel => panel.classList.add('hidden'));
-      document.getElementById('view-dms').classList.remove('hidden');
-
-      if (unsubDM) unsubDM();
-      const container = document.getElementById('dm-messages');
-
-      const dmChatID = [currentUser.uid, targetUID].sort().join("_");
-      const q = query(collection(db, "direct_messages"), where("dmID", "==", dmChatID));
-
-      unsubDM = onSnapshot(q, (snapshot) => {
-        container.innerHTML = "";
-        let docs = snapshot.docs.map(d => d.data());
-        docs.sort((a, b) => (a.timestamp?.toMillis?.() || 0) - (b.timestamp?.toMillis?.() || 0));
-
-        if(docs.length === 0) {
-          container.innerHTML = `<div class="text-gray-500 text-center py-6 text-xs">No private messages yet. Say hi!</div>`;
-          return;
-        }
-
-        docs.forEach(msg => {
-          const isMe = msg.senderUID === currentUser.uid;
-          const div = document.createElement('div');
-          div.className = `msg-bubble flex ${isMe ? 'justify-end' : 'justify-start'}`;
-          div.innerHTML = `
-            <div class="${isMe ? 'bg-emerald-600 text-white' : 'bg-gray-800 text-gray-200'} p-3 rounded-2xl text-xs max-w-[80%] shadow-sm relative">
-              ${msg.replyTo ? `<div class="text-[10px] text-gray-300 bg-black/20 p-1 rounded mb-1">Replying: ${msg.replyTo}</div>` : ''}
-              <div>${msg.text}</div>
-              <div class="text-[9px] text-right mt-1 opacity-70">${formatTime(msg.timestamp)}</div>
-            </div>
-          `;
-
-          makeSwipeable(div, () => {
-            activeDMReply = msg.text;
-            document.getElementById('dm-reply-text').textContent = `Replying to: "${msg.text.substring(0,25)}..."`;
-            document.getElementById('dm-reply-preview').classList.remove('hidden');
-            document.getElementById('dm-input').focus();
-          });
-
-          container.appendChild(div);
-        });
-        container.scrollTop = container.scrollHeight;
-      });
-    }
-
-    document.getElementById('back-to-users-btn').addEventListener('click', () => {
-      document.getElementById('dm-chat-box').classList.add('hidden');
-      document.getElementById('dm-users-list').classList.remove('hidden');
-    });
-
-    document.getElementById('send-dm-btn').addEventListener('click', async () => {
-      const input = document.getElementById('dm-input');
-      const text = input.value.trim();
-      if (!text || !activeDMTargetUID) return;
-
-      const dmChatID = [currentUser.uid, activeDMTargetUID].sort().join("_");
-      const payload = {
-        dmID: dmChatID,
-        senderUID: currentUser.uid,
-        text: text,
-        timestamp: serverTimestamp()
-      };
-
-      if (activeDMReply) {
-        payload.replyTo = activeDMReply;
-        activeDMReply = null;
-        document.getElementById('dm-reply-preview').classList.add('hidden');
-      }
-
-      await addDoc(collection(db, "direct_messages"), payload);
-      input.value = "";
-    });
-
-    // --- GROUPS LOGIC ---
-    const createGroupModal = document.getElementById('create-group-modal');
-    
-    document.getElementById('open-create-group-modal-btn').addEventListener('click', () => createGroupModal.classList.remove('hidden'));
-    headerCreateGroupBtn.addEventListener('click', () => createGroupModal.classList.remove('hidden'));
-    document.getElementById('close-create-group-btn').addEventListener('click', () => createGroupModal.classList.add('hidden'));
-
-    // GROUP 3-DOTS MENU CONTROL
-    const groupMenuTrigger = document.getElementById('group-menu-trigger');
-    const groupActionDropdown = document.getElementById('group-action-dropdown');
-
-    groupMenuTrigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      groupActionDropdown.classList.toggle('hidden');
-    });
-
-    document.addEventListener('click', () => groupActionDropdown.classList.add('hidden'));
-
-    document.getElementById('copy-group-invite-btn').addEventListener('click', () => {
-      if (!activeGroupID) return;
-      const inviteUrl = `${window.location.origin}${window.location.pathname}?group=${activeGroupID}`;
-      navigator.clipboard.writeText(inviteUrl);
-      alert("Direct group invite link copied! Friends clicking this will join this group automatically.");
-    });
-
-    document.getElementById('confirm-create-group-btn').addEventListener('click', async () => {
-      const groupName = document.getElementById('group-name-input').value.trim();
-      if (!groupName) return alert("Please type a group name");
-
-      try {
-        await addDoc(collection(db, "groups"), {
-          name: groupName,
-          createdBy: currentUser.uid,
-          members: [currentUser.uid],
-          createdAt: serverTimestamp()
-        });
-
-        alert(`Group space "${groupName}" created!`);
-        document.getElementById('group-name-input').value = "";
-        createGroupModal.classList.add('hidden');
-        loadGroups();
-      } catch (err) {
-        alert("Error creating group: " + err.message);
-      }
-    });
-
-    function loadGroups() {
-      const groupsContainer = document.getElementById('groups-container');
-
-      const q = query(collection(db, "groups"), where("members", "array-contains", currentUser.uid));
-      onSnapshot(q, (snapshot) => {
-        groupsContainer.innerHTML = "";
-        if (snapshot.docs.length === 0) {
-          groupsContainer.innerHTML = `<div class="text-xs text-gray-500 py-4 text-center">No groups found yet. Create one above!</div>`;
-          return;
-        }
-
-        snapshot.docs.forEach((docSnap) => {
-          const g = docSnap.data();
-          const gID = docSnap.id;
-
-          const card = document.createElement('div');
-          card.className = "flex items-center justify-between bg-gray-900 border border-gray-800 p-3 rounded-2xl shadow-sm";
-          card.innerHTML = `
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">◈</div>
-              <div>
-                <div class="text-xs font-bold text-white">${g.name}</div>
-                <div class="text-[10px] text-gray-400">${g.members?.length || 1} member(s) • private</div>
-              </div>
-            </div>
-            <button class="open-group-btn bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-xs px-3.5 py-1.5 rounded-xl transition" data-gid="${gID}">Open</button>
-          `;
-          groupsContainer.appendChild(card);
-        });
-
-        document.querySelectorAll('.open-group-btn').forEach(btn => {
-          btn.addEventListener('click', async (e) => {
-            const gID = e.target.getAttribute('data-gid');
-            const groupSnap = await getDoc(doc(db, "groups", gID));
-            if (groupSnap.exists()) {
-              openGroupChat(gID, { id: gID, ...groupSnap.data() });
-            }
-          });
-        });
-      });
-    }
-
-    document.getElementById('cancel-group-reply').addEventListener('click', () => {
-      activeGroupReply = null;
-      document.getElementById('group-reply-preview').classList.add('hidden');
-    });
-
-    function openGroupChat(gID, groupData) {
-      activeGroupID = gID;
-      activeGroupData = groupData;
-
-      document.getElementById('groups-list-container').classList.add('hidden');
-      document.getElementById('group-chat-box').classList.remove('hidden');
-      document.getElementById('active-group-target').textContent = `Group: ${groupData.name}`;
-
-      const deleteBtn = document.getElementById('delete-group-action');
-      if (groupData.createdBy === currentUser.uid) {
-        deleteBtn.classList.remove('hidden');
-      } else {
-        deleteBtn.classList.add('hidden');
-      }
-
-      if (unsubGroup) unsubGroup();
-      const container = document.getElementById('group-messages');
-
-      const q = query(collection(db, "group_messages"), where("groupID", "==", gID));
-      unsubGroup = onSnapshot(q, (snapshot) => {
-        container.innerHTML = "";
-        let docs = snapshot.docs.map(d => d.data());
-        docs.sort((a, b) => (a.timestamp?.toMillis?.() || 0) - (b.timestamp?.toMillis?.() || 0));
-
-        if (docs.length === 0) {
-          container.innerHTML = `<div class="text-gray-500 text-center py-6 text-xs">No messages in group yet. Start chatting!</div>`;
-          return;
-        }
-
-        docs.forEach(msg => {
-          const div = document.createElement('div');
-          div.className = "msg-bubble flex items-start gap-2.5 bg-gray-800/50 p-2.5 rounded-xl text-xs border border-gray-800";
-          div.innerHTML = `
-            <img src="${msg.photoURL || 'https://via.placeholder.com/100'}" class="w-8 h-8 rounded-full object-cover mt-0.5 border border-emerald-500/40 shadow-sm" />
-            <div class="flex-1">
-              <div class="font-bold text-emerald-400 flex justify-between">
-                <span>${msg.username || 'User'}</span>
-                <span class="text-[10px] text-gray-500 font-normal">${formatTime(msg.timestamp)}</span>
-              </div>
-              ${msg.replyTo ? `<div class="text-[10px] text-gray-400 bg-gray-900/60 p-1 rounded my-1 border-l-2 border-emerald-500">Replying to: ${msg.replyTo}</div>` : ''}
-              <div class="text-gray-200 mt-0.5 leading-relaxed">${msg.text}</div>
-            </div>
-          `;
-
-          makeSwipeable(div, () => {
-            activeGroupReply = msg.text;
-            document.getElementById('group-reply-text').textContent = `Replying to: "${msg.text.substring(0,25)}..."`;
-            document.getElementById('group-reply-preview').classList.remove('hidden');
-            document.getElementById('group-input').focus();
-          });
-
-          container.appendChild(div);
-        });
-        container.scrollTop = container.scrollHeight;
-      });
-    }
-
-    document.getElementById('leave-group-action').addEventListener('click', async () => {
-      if (!activeGroupID || !confirm("Leave this group?")) return;
-      await updateDoc(doc(db, "groups", activeGroupID), {
-        members: arrayRemove(currentUser.uid)
-      });
-      document.getElementById('group-chat-box').classList.add('hidden');
-      document.getElementById('groups-list-container').classList.remove('hidden');
-    });
-
-    document.getElementById('delete-group-action').addEventListener('click', async () => {
-      if (!activeGroupID || !confirm("Permanently delete this group?")) return;
-      await deleteDoc(doc(db, "groups", activeGroupID));
-      document.getElementById('group-chat-box').classList.add('hidden');
-      document.getElementById('groups-list-container').classList.remove('hidden');
-    });
-
-    document.getElementById('back-to-groups-btn').addEventListener('click', () => {
-      document.getElementById('group-chat-box').classList.add('hidden');
-      document.getElementById('groups-list-container').classList.remove('hidden');
-    });
-
-    document.getElementById('send-group-btn').addEventListener('click', async () => {
-      const input = document.getElementById('group-input');
-      const text = input.value.trim();
-      if (!text || !activeGroupID) return;
-
-      const userDoc = (await getDoc(doc(db, "users", currentUser.uid))).data();
-
-      const payload = {
-        groupID: activeGroupID,
-        text: text,
-        uid: currentUser.uid,
-        username: userDoc?.displayName || currentUser.email.split('@')[0],
-        photoURL: userDoc?.photoURL || "",
-        timestamp: serverTimestamp()
-      };
-
-      if (activeGroupReply) {
-        payload.replyTo = activeGroupReply;
-        activeGroupReply = null;
-        document.getElementById('group-reply-preview').classList.add('hidden');
-      }
-
-      await addDoc(collection(db, "group_messages"), payload);
-      input.value = "";
-    });
-
-    // --- PROFILE SAVING & BASE64 AVATAR ---
-    const profileModal = document.getElementById('profile-modal');
-    
-    document.getElementById('nav-profile-btn').addEventListener('click', async () => {
-      if (!currentUser) return;
-      
-      const snap = await getDoc(doc(db, "users", currentUser.uid));
-      if (snap.exists()) {
-        const u = snap.data();
-        document.getElementById('profile-name').value = u.displayName || "";
-        document.getElementById('profile-bio').value = u.bio || "";
-        document.getElementById('profile-avatar-preview').src = u.photoURL || "https://via.placeholder.com/100";
-        base64AvatarString = u.photoURL || "";
-      }
-      profileModal.classList.remove('hidden');
-    });
-
-    document.getElementById('close-profile-btn').addEventListener('click', () => profileModal.classList.add('hidden'));
-
-    document.getElementById('profile-file-input').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      if (file.size > 2 * 1024 * 1024) {
-        alert("Please pick an image under 2MB!");
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        base64AvatarString = event.target.result;
-        document.getElementById('profile-avatar-preview').src = base64AvatarString;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById('save-profile-btn').addEventListener('click', async () => {
-      if (!currentUser) return;
-      const name = document.getElementById('profile-name').value.trim();
-      const bio = document.getElementById('profile-bio').value.trim();
-
-      try {
-        await setDoc(doc(db, "users", currentUser.uid), {
-          displayName: name || currentUser.email.split('@')[0],
-          bio: bio,
-          photoURL: base64AvatarString || "https://via.placeholder.com/100",
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-
-        showToast("Profile saved successfully!")
-
-        profileModal.classList.add('hidden');
-      } catch (err) {
-        alert("Save failed: " + err.message);
-      }
-    });
-
-  </script>
-<div id="custom-toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-gray-900 border border-gray-700 text-white px-6 py-3 rounded-xl shadow-2xl z-50 hidden transition-all duration-300">
-  <span id="toast-message"></span>
-</div>
-
+    </section>
+
+    <section id="view-saved" class="view hidden space-y-3"><h2 class="font-bold">Saved posts</h2><div id="saved-posts-container" class="space-y-3"></div></section>
+    <section id="view-notifications" class="view hidden space-y-3"><h2 class="font-bold">Notifications</h2><div id="notifications-container" class="space-y-2"></div></section>
+  </section>
+</main>
+
+<div id="modal" class="hidden fixed inset-0 bg-black/80 z-50 p-4 flex items-center justify-center"><div class="panel p-5 w-full max-w-sm space-y-3"><h3 id="modal-title" class="font-bold"></h3><input id="modal-input" class="field" placeholder=""><div class="flex justify-end gap-2"><button id="modal-cancel" class="bg-gray-700 rounded-xl px-4 py-2 text-sm">Cancel</button><button id="modal-confirm" class="action text-sm">Create</button></div></div></div>
+<div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[70] bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm shadow-xl max-w-[90vw]"></div>
+<nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 z-40 bg-gray-900 border-t border-gray-800 flex justify-around nav-safe">
+  <button class="bottom-tab bottom-nav-active py-3 text-xs" data-view="feed">Feed</button><button class="bottom-tab py-3 text-xs" data-view="channels">Chat</button><button class="bottom-tab py-3 text-xs" data-view="dms">DMs</button><button class="bottom-tab py-3 text-xs" data-view="groups">Groups</button><button class="bottom-tab py-3 text-xs" data-view="people">People</button><button class="bottom-tab py-3 text-xs" data-view="profile">Me</button>
+</nav>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,getDocs,addDoc,setDoc,updateDoc,deleteDoc,query,where,orderBy,limit,onSnapshot,serverTimestamp,arrayUnion,arrayRemove} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig={apiKey:"AIzaSyCbRdUKuoewEKgr-NzHN2nhxeQwCxPSaRk",authDomain:"rossapp-7fa7b.firebaseapp.com",projectId:"rossapp-7fa7b",storageBucket:"rossapp-7fa7b.firebasestorage.app",messagingSenderId:"510967530207",appId:"1:510967530207:web:baefad473d574f08ee5f6a",measurementId:"G-Z2GCLKR37X"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),googleProvider=new GoogleAuthProvider();
+const $=id=>document.getElementById(id);
+let currentUser=null,currentChannel="general",activeDMTargetUID=null,activeDMTargetName="",activeGroupID=null,activeGroupData=null,avatarData="",usersCache=[],postsCache=[];
+let unsubs={feed:null,channel:null,dm:null,group:null,people:null,groups:null,notifications:null};
+let toastTimer=null,modalResolve=null;
+
+function toast(message){const el=$("toast");el.textContent=String(message);el.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add("hidden"),3200)}
+function errText(e){console.error(e);toast(e?.message||"Something went wrong. Please try again.")}
+function stop(name){if(unsubs[name]){unsubs[name]();unsubs[name]=null}}
+function stopAll(){Object.keys(unsubs).forEach(stop)}
+function textEl(tag,text,cls=""){const el=document.createElement(tag);el.textContent=text??"";if(cls)el.className=cls;return el}
+function safeImage(url){return typeof url==="string"&&(/^https:\/\//i.test(url)||/^data:image\/(png|jpeg|webp);base64,/i.test(url))?url:"https://via.placeholder.com/100"}
+function avatar(url,cls="w-9 h-9"){const im=document.createElement("img");im.src=safeImage(url);im.alt="";im.referrerPolicy="no-referrer";im.className=cls+" rounded-full object-cover bg-gray-800";im.onerror=()=>{im.src="https://via.placeholder.com/100"};return im}
+function time(ts){try{const d=ts?.toDate?ts.toDate():new Date(ts);return isNaN(d)? "":d.toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}catch{return ""}}
+function getUserName(u){return u?.displayName||u?.email?.split("@")[0]||"RossApp user"}
+function currentProfile(){return usersCache.find(u=>u.uid===currentUser?.uid)||{}}
+function safeCard(container){container.replaceChildren()}
+function showView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("hidden",v.id!=="view-"+name));document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("tab-active",b.dataset.view===name));document.querySelectorAll(".bottom-tab").forEach(b=>b.classList.toggle("bottom-nav-active",b.dataset.view===name));if(name==="saved")loadSaved();if(name==="notifications")markNotificationsSeen()}
+function promptModal(title,placeholder,confirmLabel="Create"){return new Promise(resolve=>{modalResolve=resolve;$("modal-title").textContent=title;$("modal-input").placeholder=placeholder;$("modal-input").value="";$("modal-confirm").textContent=confirmLabel;$("modal").classList.remove("hidden");$("modal-input").focus()})}
+function closeModal(value){$("modal").classList.add("hidden");if(modalResolve){modalResolve(value);modalResolve=null}}
+$("modal-cancel").onclick=()=>closeModal(null);$("modal-confirm").onclick=()=>closeModal($("modal-input").value.trim());
+
+async function ensureProfile(user){const ref=doc(db,"users",user.uid),snap=await getDoc(ref);if(!snap.exists())await setDoc(ref,{uid:user.uid,displayName:user.displayName||user.email?.split("@")[0]||"New user",email:user.email||"",photoURL:user.photoURL||"",bio:"Hey! I'm using RossApp.",status:"online",lastHeartbeat:Date.now(),createdAt:serverTimestamp()},{merge:true});}
+async function presence(status){if(!currentUser)return;try{await setDoc(doc(db,"users",currentUser.uid),{status,lastHeartbeat:Date.now()},{merge:true})}catch(e){console.warn("Presence update failed",e)}}
+let heartbeat=null;
+function startHeartbeat(){clearInterval(heartbeat);presence("online");heartbeat=setInterval(()=>presence("online"),30000)}
+async function loginGoogle(){try{await signInWithPopup(auth,googleProvider)}catch(e){if(["auth/popup-blocked","auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e.code)){try{await signInWithRedirect(auth,googleProvider)}catch(x){errText(x)}}else errText(e)}}
+try{await getRedirectResult(auth)}catch(e){if(e.code!=="auth/no-auth-event")errText(e)}
+
+$("google-login-btn").onclick=loginGoogle;
+$("email-login-btn").onclick=async()=>{const email=$("auth-email").value.trim(),password=$("auth-password").value;if(!email||!password)return toast("Enter your email and password.");try{await signInWithEmailAndPassword(auth,email,password)}catch(e){errText(e)}};
+$("email-signup-btn").onclick=async()=>{const email=$("auth-email").value.trim(),password=$("auth-password").value;if(!email||password.length<6)return toast("Enter an email and a password of at least 6 characters.");try{await createUserWithEmailAndPassword(auth,email,password)}catch(e){errText(e)}};
+$("logout-btn").onclick=async()=>{await presence("offline");stopAll();clearInterval(heartbeat);await signOut(auth)};
+$("copy-app-link-btn").onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname);toast("App link copied.")}catch{toast("Clipboard access unavailable.")}};
+$("post-input").addEventListener("input",e=>$("post-length").textContent=`${e.target.value.length}/2000`);
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+
+onAuthStateChanged(auth,async user=>{
+  stopAll();clearInterval(heartbeat);currentUser=user;
+  $("auth-section").classList.toggle("hidden",!!user);$("app-section").classList.toggle("hidden",!user);$("bottom-nav").classList.toggle("hidden",!user);$("logout-btn").classList.toggle("hidden",!user);
+  if(!user){$("user-status").textContent="Not logged in";return}
+  $("user-status").textContent=getUserName(user);try{await ensureProfile(user);await presence("online");startHeartbeat();listenFeed();listenPeople();listenGroups();listenNotifications();loadChannel(currentChannel);const invite=new URLSearchParams(location.search).get("group");if(invite)await joinInvite(invite)}catch(e){errText(e)}
+});
+window.addEventListener("pagehide",()=>{if(currentUser)presence("offline")});
+
+function listenFeed(){stop("feed");const q=query(collection(db,"posts"),orderBy("timestamp","desc"),limit(40));unsubs.feed=onSnapshot(q,s=>{postsCache=s.docs.map(d=>({id:d.id,...d.data()}));renderFeed()},errText)}
+function renderFeed(){const c=$("feed-posts-container");safeCard(c);if(!postsCache.length){c.append(textEl("p","No posts yet. Be the first to share!","muted text-center text-sm py-5"));return}postsCache.forEach(p=>c.append(makePostCard(p)))}
+function makePostCard(p){const card=document.createElement("article");card.className="panel p-3 space-y-3";const head=document.createElement("div");head.className="flex gap-3 items-start";head.append(avatar(p.photoURL));const info=document.createElement("div");info.className="min-w-0 flex-1";const name=textEl("div",p.username||"RossApp user","font-bold text-sm");const stamp=textEl("div",time(p.timestamp),"text-[10px] muted");const body=textEl("p",p.text||"","text-sm whitespace-pre-wrap break-words mt-2");info.append(name,stamp,body);head.append(info);if(p.uid===currentUser.uid){const del=textEl("button","Delete","text-xs text-red-300");del.onclick=()=>deletePost(p.id);head.append(del)}card.append(head);
+  if(p.poll?.options?.length){const poll=document.createElement("div");poll.className="space-y-2";poll.append(textEl("p",p.poll.question,"font-semibold text-sm"));const votes=p.poll.votes||{};const total=Object.values(votes).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0);p.poll.options.forEach((option,i)=>{const b=textEl("button",`${option} · ${(votes[i]||[]).length}`,"w-full text-left bg-gray-800 rounded-lg p-2 text-xs");b.onclick=()=>votePoll(p.id,i,p);poll.append(b)});poll.append(textEl("p",`${total} vote(s)`,"text-[10px] muted"));card.append(poll)}
+  const actions=document.createElement("div");actions.className="flex gap-4 border-t border-gray-800 pt-2";const likes=p.likes||[];const like=textEl("button",`${likes.includes(currentUser.uid)?"❤️":"🤍"} ${likes.length}`,"text-xs");like.onclick=()=>toggleLike(p.id,likes);const save=textEl("button", "☆ Save","text-xs muted");save.onclick=()=>savePost(p.id);const comment=textEl("button","Comment","text-xs muted");comment.onclick=()=>openComments(p.id);actions.append(like,comment,save);card.append(actions);return card}
+$("publish-post-btn").onclick=async()=>{const value=$("post-input").value.trim();if(!value||!currentUser)return;if(value.length>2000)return toast("Post is too long.");try{const u=currentProfile();await addDoc(collection(db,"posts"),{text:value,uid:currentUser.uid,username:getUserName(u)||getUserName(currentUser),photoURL:u.photoURL||"",likes:[],timestamp:serverTimestamp()});$("post-input").value="";$("post-length").textContent="0/2000"}catch(e){errText(e)}};
+async function deletePost(id){if(!confirm("Delete this post?"))return;try{await deleteDoc(doc(db,"posts",id))}catch(e){errText(e)}}
+async function toggleLike(id,likes){try{const liked=likes.includes(currentUser.uid);await updateDoc(doc(db,"posts",id),{likes:liked?arrayRemove(currentUser.uid):arrayUnion(currentUser.uid)});if(!liked){const p=postsCache.find(x=>x.id===id);if(p&&p.uid!==currentUser.uid)await addNotification(p.uid,{type:"like",text:`${getUserName(currentProfile())} liked your post.`})}}catch(e){errText(e)}}
+async function savePost(id){try{await setDoc(doc(db,"users",currentUser.uid,"saved_posts",id),{postId:id,savedAt:serverTimestamp()});toast("Post saved.")}catch(e){errText(e)}}
+async function loadSaved(){const c=$("saved-posts-container");safeCard(c);try{const snap=await getDocs(collection(db,"users",currentUser.uid,"saved_posts"));if(!snap.size)c.append(textEl("p","No saved posts yet.","muted text-sm"));for(const d of snap.docs){const p=postsCache.find(x=>x.id===d.id);if(p)c.append(makePostCard(p));else c.append(textEl("p","A saved post is no longer in the recent feed.","muted text-xs"))}}catch(e){errText(e)}}
+async function votePoll(postId,index,p){try{const votes=p.poll.votes||{},mine=Object.entries(votes).some(([k,a])=>k!==String(index)&&a?.includes(currentUser.uid));if(mine)return toast("You have already voted in this poll.");await updateDoc(doc(db,"posts",postId),{[`poll.votes.${index}`]:arrayUnion(currentUser.uid)})}catch(e){errText(e)}}
+async function openComments(postId){const val=await promptModal("Write a comment","Your comment","Send");if(!val)return;try{const u=currentProfile();await addDoc(collection(db,"posts",postId,"comments"),{text:val.slice(0,1000),uid:currentUser.uid,username:getUserName(u),photoURL:u.photoURL||"",timestamp:serverTimestamp()});toast("Comment posted.")}catch(e){errText(e)}}
+
+function loadChannel(channel){stop("channel");currentChannel=channel;document.querySelectorAll(".channel-btn").forEach(b=>b.classList.toggle("tab-active",b.dataset.channel===channel));$("channel-input").placeholder=`Message #${channel}`;const q=query(collection(db,"messages"),where("channel","==",channel),orderBy("timestamp","asc"),limit(100));unsubs.channel=onSnapshot(q,s=>renderMessages($("channel-messages"),s.docs.map(d=>d.data()),false),errText)}
+document.querySelectorAll(".channel-btn").forEach(b=>b.onclick=()=>loadChannel(b.dataset.channel));
+function renderMessages(container,items,privateMode){safeCard(container);if(!items.length){container.append(textEl("p","No messages yet.","muted text-center text-sm py-5"));return}items.forEach(m=>{const row=document.createElement("div");row.className="flex gap-2 items-start bg-gray-800/60 rounded-xl p-2";if(!privateMode)row.append(avatar(m.photoURL,"w-8 h-8"));const content=document.createElement("div");content.className="min-w-0 flex-1";if(!privateMode)content.append(textEl("b",m.username||"User","text-xs text-emerald-400"));content.append(textEl("p",m.text||"","text-sm whitespace-pre-wrap break-words"),textEl("span",time(m.timestamp),"text-[10px] muted"));row.append(content);container.append(row)});container.scrollTop=container.scrollHeight}
+$("send-channel-btn").onclick=async()=>{const t=$("channel-input").value.trim();if(!t)return;try{const u=currentProfile();await addDoc(collection(db,"messages"),{channel:currentChannel,text:t,uid:currentUser.uid,username:getUserName(u),photoURL:u.photoURL||"",timestamp:serverTimestamp()});$("channel-input").value=""}catch(e){errText(e)}};
+
+function listenPeople(){stop("people");unsubs.people=onSnapshot(query(collection(db,"users"),limit(200)),s=>{usersCache=s.docs.map(d=>d.data()).filter(u=>u.uid!==currentUser.uid);renderPeople();renderDMUsers()},errText)}
+function online(u){return u.status==="online"&&Date.now()-(u.lastHeartbeat||0)<90000}
+function userCard(u){const card=document.createElement("div");card.className="panel p-3 flex items-center gap-3";card.append(avatar(u.photoURL));const info=document.createElement("div");info.className="min-w-0 flex-1";info.append(textEl("b",getUserName(u),"text-sm block truncate"),textEl("span",u.bio||"No bio yet", "text-xs muted block truncate"),textEl("span",online(u)?"● online":"○ offline",online(u)?"text-xs text-emerald-400":"text-xs muted"));card.append(info);const b=textEl("button","Message","action text-xs");b.onclick=()=>openDM(u);card.append(b);return card}
+function renderPeople(){const q=$("search-people-input").value.toLowerCase().trim(),c=$("people-list-container");safeCard(c);const list=usersCache.filter(u=>getUserName(u).toLowerCase().includes(q));if(!list.length)c.append(textEl("p","No matching people found.","muted text-sm"));list.forEach(u=>c.append(userCard(u)))}
+function renderDMUsers(){const q=$("search-dm-input").value.toLowerCase().trim(),c=$("users-container-dm");safeCard(c);const list=usersCache.filter(u=>getUserName(u).toLowerCase().includes(q));list.forEach(u=>c.append(userCard(u)));if(!list.length)c.append(textEl("p","No people found.","muted text-sm"))}
+$("search-people-input").oninput=renderPeople;$("search-dm-input").oninput=renderDMUsers;
+function openDM(u){activeDMTargetUID=u.uid;activeDMTargetName=getUserName(u);$("active-dm-target").textContent="@"+activeDMTargetName;$("dm-users-list").classList.add("hidden");$("dm-chat-box").classList.remove("hidden");showView("dms");loadDM()}
+function loadDM(){stop("dm");const id=[currentUser.uid,activeDMTargetUID].sort().join("_");const q=query(collection(db,"direct_messages"),where("dmID","==",id),orderBy("timestamp","asc"),limit(100));unsubs.dm=onSnapshot(q,s=>renderMessages($("dm-messages"),s.docs.map(d=>d.data()),true),errText)}
+$("back-to-users-btn").onclick=()=>{$("dm-chat-box").classList.add("hidden");$("dm-users-list").classList.remove("hidden");stop("dm");activeDMTargetUID=null};
+$("send-dm-btn").onclick=async()=>{const t=$("dm-input").value.trim();if(!t||!activeDMTargetUID)return;try{const id=[currentUser.uid,activeDMTargetUID].sort().join("_");await addDoc(collection(db,"direct_messages"),{dmID:id,senderUID:currentUser.uid,text:t,timestamp:serverTimestamp()});$("dm-input").value="";const target=usersCache.find(u=>u.uid===activeDMTargetUID);if(target)await addNotification(target.uid,{type:"message",text:`You received a message from ${getUserName(currentProfile())}.`})}catch(e){errText(e)}};
+
+function listenGroups(){stop("groups");const q=query(collection(db,"groups"),where("members","array-contains",currentUser.uid));unsubs.groups=onSnapshot(q,s=>{const c=$("groups-container");safeCard(c);if(!s.size)c.append(textEl("p","No groups yet. Create one.","muted text-sm"));s.docs.forEach(d=>{const g={id:d.id,...d.data()},card=document.createElement("div");card.className="panel p-3 flex justify-between items-center";card.append(textEl("div",`${g.name||"Group"} · ${g.members?.length||1} member(s)`,"text-sm"));const b=textEl("button","Open","action text-xs");b.onclick=()=>openGroup(g);card.append(b);c.append(card)})},errText)}
+$("create-group-btn").onclick=async()=>{const name=await promptModal("Create a group","Group name");if(!name)return;try{const ref=await addDoc(collection(db,"groups"),{name:name.slice(0,60),createdBy:currentUser.uid,members:[currentUser.uid],createdAt:serverTimestamp()});toast("Group created.");const snap=await getDoc(ref);openGroup({id:ref.id,...snap.data()})}catch(e){errText(e)}};
+async function joinInvite(id){try{const ref=doc(db,"groups",id),snap=await getDoc(ref);if(!snap.exists())return;const g=snap.data();if(!(g.members||[]).includes(currentUser.uid)){toast("This group requires an invitation process set by its rules.");return}history.replaceState({},document.title,location.pathname);openGroup({id,...g})}catch(e){errText(e)}}
+function openGroup(g){if(!(g.members||[]).includes(currentUser.uid))return toast("You are not a member of this group.");activeGroupID=g.id;activeGroupData=g;$("groups-list-container").classList.add("hidden");$("group-chat-box").classList.remove("hidden");$("active-group-target").textContent=g.name||"Group";showView("groups");stop("group");const q=query(collection(db,"group_messages"),where("groupID","==",g.id),orderBy("timestamp","asc"),limit(100));unsubs.group=onSnapshot(q,s=>renderMessages($("group-messages"),s.docs.map(d=>d.data()),false),errText)}
+$("back-to-groups-btn").onclick=()=>{$("group-chat-box").classList.add("hidden");$("groups-list-container").classList.remove("hidden");stop("group")};
+$("send-group-btn").onclick=async()=>{const t=$("group-input").value.trim();if(!t||!activeGroupID)return;try{const u=currentProfile();await addDoc(collection(db,"group_messages"),{groupID:activeGroupID,text:t,uid:currentUser.uid,username:getUserName(u),photoURL:u.photoURL||"",timestamp:serverTimestamp()});$("group-input").value=""}catch(e){errText(e)}};
+$("leave-group-btn").onclick=async()=>{if(!activeGroupID||!confirm("Leave this group?"))return;try{await updateDoc(doc(db,"groups",activeGroupID),{members:arrayRemove(currentUser.uid)});stop("group");$("group-chat-box").classList.add("hidden");$("groups-list-container").classList.remove("hidden");activeGroupID=null}catch(e){errText(e)}};
+$("copy-group-invite-btn").onclick=async()=>{if(!activeGroupID)return;try{await navigator.clipboard.writeText(`${location.origin}${location.pathname}?group=${activeGroupID}`);toast("Group link copied. Only members can open this group.")}catch(e){errText(e)}};
+
+$("profile-file-input").onchange=e=>{const f=e.target.files?.[0];if(!f)return;if(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>2*1024*1024){toast("Choose a JPG, PNG or WebP image under 2MB.");e.target.value="";return}const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const canvas=document.createElement("canvas"),max=400,scale=Math.min(1,max/Math.max(im.width,im.height));canvas.width=Math.round(im.width*scale);canvas.height=Math.round(im.height*scale);canvas.getContext("2d").drawImage(im,0,0,canvas.width,canvas.height);avatarData=canvas.toDataURL("image/jpeg",.78);$("profile-avatar-preview").src=avatarData};im.src=r.result};r.readAsDataURL(f)};
+async function showProfile(){try{const snap=await getDoc(doc(db,"users",currentUser.uid)),u=snap.data()||{};$("profile-email").textContent=currentUser.email||"";$("profile-name").value=u.displayName||"";$("profile-bio").value=u.bio||"";avatarData=u.photoURL||"";$("profile-avatar-preview").src=safeImage(avatarData)}catch(e){errText(e)}}
+$("save-profile-btn").onclick=async()=>{const displayName=$("profile-name").value.trim().slice(0,40),bio=$("profile-bio").value.trim().slice(0,240);try{await setDoc(doc(db,"users",currentUser.uid),{displayName:displayName||currentUser.email?.split("@")[0]||"RossApp user",bio,photoURL:avatarData||"",updatedAt:serverTimestamp()},{merge:true});toast("Profile saved.");showProfile()}catch(e){errText(e)}};
+
+async function addNotification(uid,data){try{await addDoc(collection(db,"users",uid,"notifications"),{...data,createdAt:serverTimestamp(),read:false})}catch(e){console.warn("Notification could not be saved",e)}}
+function listenNotifications(){stop("notifications");const q=query(collection(db,"users",currentUser.uid,"notifications"),orderBy("createdAt","desc"),limit(30));unsubs.notifications=onSnapshot(q,s=>{const c=$("notifications-container");safeCard(c);let unread=0;if(!s.size)c.append(textEl("p","You're all caught up.","muted text-sm"));s.docs.forEach(d=>{const n=d.data();if(!n.read)unread++;const item=textEl("div",n.text||"RossApp notification","panel p-3 text-sm");item.classList.toggle("border-emerald-600",!n.read);c.append(item)});$("notification-count").textContent=unread?`(${unread})`:""},errText)}
+async function markNotificationsSeen(){try{const snap=await getDocs(query(collection(db,"users",currentUser.uid,"notifications"),where("read","==",false),limit(30)));await Promise.all(snap.docs.map(d=>updateDoc(d.ref,{read:true})))}catch(e){console.warn(e)}}
+</script>
 </body>
 </html>
